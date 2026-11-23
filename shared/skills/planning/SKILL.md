@@ -46,7 +46,7 @@ Two failure modes to avoid on either side. Don't manufacture doubt about things 
 
 ## Step 2 — Where the plan goes
 
-- **If the user named a location** — a path, a filename, "put it in the repo", "add it to the ticket" — write it there.
+- **If the user named a location** — a path, a filename, "put it in the repo", "add it to the ticket" — write it there. If the current mode doesn't allow writing there — an agent's plan mode, for example — render the plan in the conversation, say where it will go, and save the latest version there on a later turn when writes are allowed.
 - **Otherwise, render it in the conversation.** Don't create files unprompted, and don't open with "where should I save this?" — the chat rendering is the default. Once it's written, a brief offer to save it is fine.
 
 ## Step 3 — Write the plan
