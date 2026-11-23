@@ -12,13 +12,15 @@ A plan is a handoff artifact. The reader might be the user next week, a teammate
 
 That bar is what every rule below serves. When a rule seems inconvenient, check it against that bar and use judgment.
 
+A full plan has two readers, and the document serves them in order. The user reads the Overview to judge whether the plan is right: what it solves, how the result behaves, how many phases it takes. The executor reads the Execution details as well. The user should be able to approve or reject the plan from the Overview alone, and open the details only to check them.
+
 Apply the same workflow in every interaction mode, including an agent's plan mode. An internal plan, a task list, or a planning tool's state is not a substitute for the plan artifact the user reads.
 
 ## Scale the ceremony to the change
 
 A phased plan with a dependency table is right for work that spans multiple commits, touches several areas, or carries sequencing risk. For a change that's one file and obviously ordered, that structure is overhead dressed up as rigor.
 
-If the request is small, say so and offer the short version — task, approach, verification — rather than manufacturing five phases. The user asked for a plan because they want clarity, not because they want a document.
+If the request is small, say so and offer the short version — task, approach, verification — rather than manufacturing five phases. The short version is short enough to read whole, so it has no Overview and Execution details split. The user asked for a plan because they want clarity, not because they want a document.
 
 ## Step 1 — The readiness gate
 
@@ -49,52 +51,84 @@ Two failure modes to avoid on either side. Don't manufacture doubt about things 
 
 ## Step 3 — Write the plan
 
-Assume no shared context with the reader. Use this structure:
+Assume no shared context with the reader. Use this structure for a full plan:
 
 ```markdown
 # Plan: <short title>
 
-## Task
-What we're changing and why. Lead with the problem and the motivation,
-not the solution — that's what lets a reader judge whether a phase still
-makes sense when reality diverges from the plan.
+## Overview
 
-## Non-goals
+**Goal:** the problem, feature, or improvement, and why it matters. Lead
+with the problem and the motivation, not the solution — that's what lets
+a reader judge whether a phase still makes sense when reality diverges
+from the plan.
+
+**How it will work:** a few sentences or bullets on how the result
+behaves after the change — what a user, a client, or another system
+will see.
+
+**Phases:**
+1. <Phase 1 title> — what it delivers
+2. <Phase 2 title> — what it delivers
+
+**Needs your decision later:** only if there is such a question.
+
+## Execution details
+
+### Context
+The current state the plan starts from: the files, modules, data flows,
+and tests involved.
+
+### Non-goals
 What this deliberately does not cover, and why. Cheap to write, and it
 stops scope creep from being re-argued at phase 4.
 
-## Decisions & rationale
+### Decisions & rationale
 One entry per significant decision: what was chosen, why, and what was
 rejected and on what grounds. Recording rejected alternatives is what
 keeps a settled debate settled — without it, phase 3 reopens phase 1.
 
-## Assumptions
+### Assumptions
 Only if there are any. Defaults you took without explicit discussion,
 stated plainly so the user can correct them at a glance.
 
-## Phases
-### Phase 1 — <name>
+### Phases
+#### Phase 1 — <title>
 - **Goal:** what this phase achieves, in one line
 - **Changes:** files and areas touched
 - **Verification:** the command to run, or how you'd know it worked
 - **Done when:** the observable condition that closes the phase
 - **Commit:** suggested message
 
-### Phase 2 — <name>
+#### Phase 2 — <title>
 ...
 
-## Phase dependencies
+### Phase dependencies
 | Phase | Depends on | Blocks | Parallel with | Nature of the dependency |
 |-------|-----------|--------|---------------|--------------------------|
 
-## Open questions
-| Question | What's unclear | Why it matters | Needed by |
-|----------|---------------|----------------|-----------|
+### Open questions
+| Question | What's unclear | Why it matters | Needed by | How it gets answered | If still open then |
+|----------|---------------|----------------|-----------|----------------------|--------------------|
 ```
 
 Drop sections that would be empty — an "Assumptions" heading over nothing is noise. Keep the order.
 
-Name concrete files, modules, symbols, interfaces, data flows, and tests where the repository supports them. An invented path or a vague direction such as "update the backend" leaves the reader to redo the investigation you already did.
+In the Execution details, name concrete files, modules, symbols, interfaces, data flows, and tests where the repository supports them. An invented path or a vague direction such as "update the backend" leaves the reader to redo the investigation you already did.
+
+### The Overview
+
+The Overview is for deciding, not for executing. Write it in plain language, without file paths, symbols, or commands. The exception is a public contract the user is approving, such as an API path, a CLI flag, or a config key; name it when it identifies what changes.
+
+Aim for about one screen. That is guidance rather than a hard limit, because terminal widths and phase counts vary.
+
+Bring a decision, scope boundary, assumption, or rollout risk into the Overview only if it could change the user's approval. Fold it into the behavior text or the phase line where it fits, rather than adding a list: "the export keeps the same columns and arrives as a private link that expires after 24 hours" says more than a separate entry. Everything else stays in the Execution details. A diagram is welcome only when the flow is genuinely easier to scan that way.
+
+Each phase gets one line saying what it delivers, with the same number and title as in the Execution details.
+
+An open question appears under **Needs your decision later** only when the user will have to decide it in a later phase. A question answered by a measurement or a spike stays in the Execution details; if its answer could change the rollout in a way that matters for approval, state that condition in the behavior text or the phase line instead.
+
+The Overview summarizes the Execution details. It must never contradict them, and a decision that appears in it must have its full entry, with rationale, below.
 
 ### What makes a phase atomic
 
@@ -129,7 +163,7 @@ A question belongs here only if the plan is still executable without its answer 
 
 If it blocks phase 1, it isn't an open question. It's a conversation, and it goes back through the gate in step 1. Watch for the temptation to file something here precisely because you'd rather not ask about it — that's the section quietly becoming a place to hide things.
 
-For each one, give the reader enough to act: what specifically is unclear, what's at stake in getting it wrong, and which phase forces the answer.
+For each one, give the reader enough to act: what specifically is unclear, what's at stake in getting it wrong, which phase forces the answer, and how the answer will be found. If that phase can't proceed without it, say what to do when the phase arrives unanswered — usually stop and ask.
 
 ## Step 4 — Stop at the plan
 
@@ -140,3 +174,5 @@ Producing the plan is the whole job. Don't begin implementing, and don't roll st
 When the user comes back with changes: update the file in place if it's a file, re-render if it lived in chat.
 
 Run the gate again on whatever changed — a new requirement can introduce new ambiguity, and it deserves the same treatment as the original. When a decision reverses, update its rationale entry rather than silently swapping the choice; the reader needs to know it was reconsidered, not just that it's different now. Open questions that got answered move into Decisions & rationale, with the answer and its reasoning.
+
+In a full plan, update both parts. A revision does not turn a short plan into a full one unless the change has grown enough to need it. After revising a full plan, check that the Overview still matches the Execution details: the same phase numbers and titles, and no decision or behavior that the details have changed.
