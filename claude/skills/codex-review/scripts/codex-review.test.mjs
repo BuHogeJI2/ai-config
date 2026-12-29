@@ -39,7 +39,7 @@ function world(t) {
   const repo = path.join(root, 'repo');
   for (const dir of [bin, home, repo]) fs.mkdirSync(dir);
   fs.writeFileSync(path.join(bin, 'codex'), FAKE_CODEX, { mode: 0o755 });
-  fs.writeFileSync(path.join(bin, 'peer-chat.py'), FAKE_PEER_CHAT, { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, 'mailbox-chat.py'), FAKE_PEER_CHAT, { mode: 0o755 });
   spawnSync('git', ['init', '-q'], { cwd: repo });
   const log = path.join(root, 'codex.log');
   const peerLog = path.join(root, 'peer-chat.log');

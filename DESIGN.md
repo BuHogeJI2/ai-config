@@ -425,7 +425,12 @@ Skill migration finished on 2026-09-28 with these results:
 - `agterm` is external. It stays app-managed and is not migrated.
 - `commit-me` is one shared skill: the Claude text, the Codex frontmatter (a folded description, because the Claude one-line description was not valid YAML), and the Codex `agents/openai.yaml`.
 - `backlog` was first migrated as two agent-specific skills and then merged into one shared skill: the Claude text and script, with its Claude-only argument and question handling made neutral (see `docs/plans/merge-shared-skills.md`).
-- `peer-chat` is two agent-specific skills, one for each side of the chat. Both need `peer-chat.py` on `PATH`, a script from the agterm cookbook that is not in this repository; its entries declare it in `requires`, and README.md has the pinned install recipe.
+- `peer-chat` uses agterm pane mailboxes. The external `mailbox-chat.py` resolves the other pane by
+  ID so two instances of the same agent work. The two skills keep the same collaboration rules.
+  Codex sends via a private file and receives through a SessionStart registration and the agterm
+  message hook. Claude sends via stdin and receives via asyncRewake hooks. The manifest checks
+  both commands. README.md pins the helper and describes local setup. Hooks and permission rules
+  stay machine-local. A mailbox receipt confirms acceptance only. A peer cannot authorize changes.
 - Codex `claude-review` is the counterpart of Claude `codex-review`. They stay agent-specific. Both run the reviewer headless, one blocking call per round, and resume the same session for later rounds; nobody talks to the reviewer, and `peer-chat` is the only channel to an agent in another pane. Review folders live in the main checkout's `.tmp/` when it exists, else in the calling agent's home. The Codex reviewer runs in a read-only sandbox with no approvals, user config, rules, plugins, app tools or hooks. The Claude reviewer has only `Read`, `Glob` and `Grep`, fenced to the checkout and the review folder by `--restricted`, with no settings, hooks, MCP servers or skills; `--restricted` also drops the instruction files, so the helper copies them into the review folder as `guidance.md`. Each entry requires `node` and the other agent's CLI. The flags were chosen by probing both CLIs (see `docs/plans/headless-reviews.md`).
 - Claude `plan` and Codex `task-plan` were first migrated as agent-specific skills and then merged into one shared skill, `planning` (see `docs/plans/merge-shared-skills.md`).
 - `styles-handling` was obsolete and was deleted, not migrated.

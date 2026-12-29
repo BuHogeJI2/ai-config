@@ -21,7 +21,7 @@ const EXIT = { done: 0, error: 1, timeout: 2 };
 // --ignore-user-config drops config.toml, which also leaves the project untrusted, so its .codex/ layer
 // (config, hooks, rules) is ignored. App-managed plugins and the account's app tools are not in
 // config.toml; only the feature switches turn them off. --ignore-rules drops rules that allow commands
-// outside the sandbox, such as peer-chat.py.
+// outside the sandbox, such as mailbox-chat.py.
 export const ISOLATION = [
   '-c', 'approval_policy="never"',
   '--ignore-user-config',

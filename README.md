@@ -43,10 +43,10 @@ repository and make it yours:
 | `ru` | both | Explains the current topic in Russian, once or for the rest of the session (`--full`, `--off`). |
 | `jira-ticket` | both | Drafts Jira ticket text for managers: scoped title, description, acceptance criteria. |
 | `pr-review` | both | Reviews a PR read-only and drafts factual review messages tied to file and line. |
-| `peer-chat` | Claude, Codex | Lets Claude and Codex talk to each other in an agterm split. |
+| `peer-chat` | Claude, Codex | Connects two agents in an agterm split, including two of the same kind. |
 | `agdoc` | Claude | Builds an HTML page about the current issue, PR, plan or topic and shows it in agterm. |
 
-`peer-chat` has one copy per agent, because each copy describes its own side of the chat.
+`peer-chat` has one copy per agent, because each agent sends and receives mail differently.
 
 ## How it works
 
@@ -90,7 +90,7 @@ The tool needs macOS or Linux, Git, and Python 3.9 or newer, and nothing else.
 
 Some skills need more:
 
-- Claude Code and/or Codex, and both for `codex-review`, `claude-review` and `peer-chat`.
+- Claude Code and/or Codex, and both for `codex-review` and `claude-review`.
 - Node.js, for the skills with scripts: `backlog`, `codex-review`, `claude-review`.
 - For `codex-review` and `claude-review`: the other agent's CLI on `PATH`, installed and logged in
   (`codex` for `codex-review`, `claude` for `claude-review`). The reviewer runs headless; no pane or
@@ -98,8 +98,8 @@ Some skills need more:
 - For `pr-review`: read access to the PR's host to review a PR by link or number, through its CLI
   (`gh` for GitHub), API or a connector. Without it, Git gives the code of a branch or commit, but not
   the PR description or target branch.
-- For `peer-chat` only: the [agterm](https://github.com/umputun/agterm) terminal 0.24 or newer with
-  `agtermctl`, and `peer-chat.py` on `PATH`.
+- For `peer-chat` only: the [agterm](https://github.com/umputun/agterm) terminal 0.40 or newer on macOS,
+  `agtermctl` and `mailbox-chat.py` on PATH. See [Set up peer-chat](#set-up-peer-chat).
 - For `agdoc`: `jq`, and agterm with `agtermctl` to show the page in an overlay. Outside agterm it opens
   the page in the browser.
 
@@ -107,56 +107,78 @@ Some skills need more:
 requires and that is missing from `PATH`.
 
 A machine with only one agent can install for that agent alone (see
-[Install on a new machine](#install-on-a-new-machine)). This does not remove what a skill needs: the
-Codex `claude-review` skill still runs the `claude` CLI, and `peer-chat` still needs a Claude pane.
+[Install on a new machine](#install-on-a-new-machine)). Headless cross-reviews need both CLIs.
+For chat, two Codex panes or two Claude panes work too.
 
-### Install peer-chat.py
+### Set up peer-chat
 
-`peer-chat.py` comes from the agterm cookbook and is not part of this repository. Install the pinned,
-checked version. It needs Python 3.10 or newer.
+The skill keeps its name. It uses the [agterm mailbox recipe](https://github.com/umputun/agterm/tree/523efccfc901de627829505ce99400e7118f0b64/cookbook/two-agent-mailbox-chat)
+to reach the other pane of one local split. No separate `mailbox-chat` skill is needed.
+`ai-config install` manages the skills only. Set up the external helper and hooks once on each Mac.
 
-Download it to a temporary file, check it, and only then put it in place, so a failed download never
-replaces a working copy:
-
-```sh
-mkdir -p ~/.local/share/peer-chat ~/.local/bin
-cd ~/.local/share/peer-chat
-curl -fsSLo peer-chat.py.new https://raw.githubusercontent.com/umputun/agterm/3f0669328a4dc77b8a001a335e51d4247402dad8/cookbook/two-agent-chat/peer-chat.py
-echo "102b4619e9b872f442c5987b7336461ecf5e635edefa41190878eac68f5b5fd9  peer-chat.py.new" | shasum -a 256 -c && mv peer-chat.py.new peer-chat.py
-```
-
-On Linux, use `sha256sum -c` in place of `shasum -a 256 -c`. If the check does not print
-`peer-chat.py.new: OK`, the file is not moved; delete `peer-chat.py.new` and stop.
-
-Put a launcher in `~/.local/bin` that runs it with a Python 3.10 or newer. Replace `python3.12` with the
-interpreter you have:
+Download the pinned helper and install it only if the checksum matches.
 
 ```sh
-printf '#!/bin/sh\nexec python3.12 "$HOME/.local/share/peer-chat/peer-chat.py" "$@"\n' > ~/.local/bin/peer-chat.py
-chmod +x ~/.local/bin/peer-chat.py
+mkdir -p "$HOME/.local/bin"
+(
+  tmp=$(mktemp -d) || exit 1
+  cd "$tmp" || exit 1
+  curl -fsSLo mailbox-chat.py https://raw.githubusercontent.com/umputun/agterm/523efccfc901de627829505ce99400e7118f0b64/cookbook/two-agent-mailbox-chat/mailbox-chat.py &&
+  echo "7d8c62e77c996ae1336bb24ecf6d19ddb5ca91141b87aae5fa356d3f9bfc1a80  mailbox-chat.py" | shasum -a 256 -c - &&
+  install -m 755 mailbox-chat.py "$HOME/.local/bin/mailbox-chat.py"
+)
 export PATH="$HOME/.local/bin:$PATH"
-command -v peer-chat.py
-peer-chat.py --help
+command -v mailbox-chat.py agtermctl
 ```
 
-`export` lasts only for this shell. If `~/.local/bin` is not on your `PATH` yet, add the same `export`
-line to your shell configuration, such as `~/.zshrc` or `~/.bashrc`.
+Keep these commands on PATH for future shells. In the following examples replace the absolute
+path placeholders with the actual installed paths. Merge entries alongside existing hooks.
+Keep agent status hooks. Configure only the agents you use.
 
-Codex needs two more things:
+**Codex** needs `codex queue` and `--no-daemon`. Add this to `~/.codex/config.toml`.
 
-- Its sandbox blocks the agterm socket. Allow the two commands the `peer-chat` skill uses by adding
-  these lines to `~/.codex/rules/default.rules`:
+```toml
+[[hooks.SessionStart]]
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "'/absolute/path/mailbox-chat.py' codex-hook"
+```
 
-  ```text
-  prefix_rule(pattern=["peer-chat.py", "--prepare-message"], decision="allow")
-  prefix_rule(pattern=["peer-chat.py", "--to", "claude", "--message-file"], decision="allow")
-  ```
+To allow file-backed sends through the sandbox, scope the rule to the installed executable
+in `~/.codex/rules/default.rules`. Use both lines together. The helper can read the specified
+file outside the sandbox, so use only a private message file you created for this send.
 
-- Codex hides `AGTERM_SESSION_ID` from its commands. Start it inside agterm with:
+```text
+host_executable(name="mailbox-chat.py", paths=["/absolute/path/mailbox-chat.py"])
+prefix_rule(pattern=["mailbox-chat.py", "say", "--file"], decision="allow")
+```
 
-  ```sh
-  codex -c "shell_environment_policy.set.AGTERM_SESSION_ID=\"$AGTERM_SESSION_ID\""
-  ```
+Add the following to agterm's `hooks.conf` (normally `~/.config/agterm/hooks.conf`).
+Use the native Codex executable, since agterm may have a different PATH from the shell.
+
+```text
+on message '/absolute/path/mailbox-chat.py' agterm-hook --codex '/absolute/path/codex'
+```
+
+Run `agtermctl hooks reload`. Start an interactive `codex --no-daemon` in each Codex pane.
+Trust the new SessionStart command in `/hooks`, then use a new or resumed session with a first
+prompt. A shared daemon can carry another pane's IDs, so the helper refuses it. Keep the
+`AGTERM_*` environment intact. After `/clear`, give Codex a first prompt before chatting again.
+
+**Claude Code** needs asyncRewake hooks. Append this group to each of `hooks.SessionStart`,
+`hooks.UserPromptSubmit` and `hooks.Stop` in `~/.claude/settings.json`. Restart Claude Code.
+
+```json
+{"hooks": [{"type": "command", "command": "'/absolute/path/mailbox-chat.py' claude-hook", "asyncRewake": true, "rewakeSummary": "chat received", "timeout": 2000000}]}
+```
+
+**Check delivery** with `mailbox-chat.py status` in each pane. Check that the peer has a receiver,
+then ask one agent to exchange a short question and answer with the other. Mailbox acceptance alone
+does not confirm delivery. If delivery is unclear, check `agtermctl hooks list` and the receiving
+pane before attempting another send. Unread mail can disappear when a pane or agterm exits.
+
+When migrating, retire the old `peer-chat.py` launcher, script, send rules and session-ID override
+after verifying a round trip. Keep the `peer-chat` skill links.
 
 ## Install on a new machine
 
