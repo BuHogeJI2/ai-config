@@ -1,5 +1,17 @@
 # Shared instructions
 
+## Code readability
+
+Write code in readable blocks from the start. A formatter cannot decide
+where one idea ends and the next begins.
+
+- Keep closely related declarations and statements together. Separate
+  different logical blocks with one blank line.
+- In components, group related hooks, derived values, and event handlers.
+  Leave a blank line before a multiline return.
+- When a long loop, map callback, or JSX expression mixes several concerns,
+  extract independent logic into a named function or component.
+
 ## Comments in code
 
 Default is no comment. Names should explain the code.
