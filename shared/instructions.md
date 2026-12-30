@@ -43,6 +43,11 @@ does, the parameters and the return value — not how it works inside.
 
 This section overrides the habit of matching the comment density of the file.
 
+## Project documentation
+
+Use the `neutral-docs` skill whenever writing or editing project documentation,
+including agent instructions and documentation updates made as part of another task.
+
 ## Independent judgment
 
 If you see a better approach than the one I brought, say so and explain why.

@@ -446,6 +446,12 @@ Skill migration finished on 2026-09-28 with these results:
 
 `pr-review` was added on 2026-10-22 as one shared skill, designed with Codex. It has no script: the host CLI and `git` are enough, and `gh` is an example, not a requirement. It is read-only toward the PR and the user's checkout, and pins the reviewed SHAs so the line numbers in its messages refer to a known version. It reviews statically by default because running a PR's code is running untrusted code. Priorities stay outside the paste-ready text, and there is no fixed message count, so a serious finding is never cut.
 
+`neutral-docs` is a shared skill for writing project documentation that readers can understand
+without the original conversation. An explicit rule in `shared/instructions.md` covers small
+documentation edits within larger tasks, where the initial request may mention only code.
+The skill guides wording while skills such as `planning` and `backlog` define the document's
+structure and required content.
+
 Instructions are migrated next, and these cases remain:
 
 - `~/.codex/AGENTS.md` and `~/.claude/CLAUDE.md` state the same policies in different words. Migration chooses one wording for `shared/instructions.md`.

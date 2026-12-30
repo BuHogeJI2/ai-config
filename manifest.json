@@ -51,6 +51,15 @@
       ]
     },
     {
+      "id": "skill/neutral-docs",
+      "method": "symlink",
+      "source": "shared/skills/neutral-docs",
+      "targets": [
+        "~/.agents/skills/neutral-docs",
+        "~/.claude/skills/neutral-docs"
+      ]
+    },
+    {
       "id": "skill/backlog",
       "method": "symlink",
       "source": "shared/skills/backlog",
